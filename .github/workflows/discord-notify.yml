@@ -1,0 +1,182 @@
+name: Discord notifications
+
+on:
+  pull_request_target:
+    types: [opened, reopened, closed, ready_for_review]
+  pull_request_review:
+    types: [submitted]
+  release:
+    types: [published]
+  push:
+    branches: [master]
+  workflow_run:
+    workflows:
+      - Build & Test Debug
+      - RSI Validator
+      - Map file schema validator
+      - YAML Linter
+      - Test Packaging
+      - Publish
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post to Discord
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          EVENT_NAME: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          EVENT_PATH: ${{ github.event_path }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+
+          event_name = os.environ.get("EVENT_NAME", "")
+          repo = os.environ.get("REPO", "")
+          run_url = os.environ.get("RUN_URL", "")
+          webhook = os.environ.get("DISCORD_WEBHOOK", "")
+
+          with open(os.environ["EVENT_PATH"], encoding="utf-8") as f:
+              ev = json.load(f)
+
+          def clip(text, limit):
+              text = (text or "").strip()
+              return text if len(text) <= limit else text[: limit - 1] + "…"
+
+          def user(login):
+              return f"[{login}](https://github.com/{login})" if login else "—"
+
+          title = "GitHub"
+          url = f"https://github.com/{repo}"
+          color = 3447003
+          desc = ""
+          fields = []
+
+          if event_name in ("pull_request_target", "pull_request"):
+              pr = ev.get("pull_request", {})
+              action = ev.get("action", "")
+              merged = bool(pr.get("merged"))
+              if action == "closed" and merged:
+                  head = "PR смержен"
+                  color = 10181046
+              elif action == "closed":
+                  head = "PR закрыт без мержа"
+                  color = 15158332
+              elif action == "opened":
+                  head = "Открыт PR"
+                  color = 3066993
+              elif action == "reopened":
+                  head = "PR переоткрыт"
+                  color = 3066993
+              elif action == "ready_for_review":
+                  head = "PR готов к ревью"
+                  color = 2067276
+              else:
+                  head = "PR обновлён"
+                  color = 3447003
+              number = ev.get("number", pr.get("number", "?"))
+              title = f"{head} #{number}: {clip(pr.get('title'), 200)}"
+              url = pr.get("html_url") or url
+              desc = clip(pr.get("body"), 500)
+              fields = [
+                  {"name": "Автор", "value": user(pr.get("user", {}).get("login")), "inline": True},
+                  {"name": "Ветки", "value": f"`{pr.get('head', {}).get('ref', '?')}` → `{pr.get('base', {}).get('ref', '?')}`", "inline": True},
+                  {"name": "Изменения", "value": f"+{pr.get('additions', 0)} / -{pr.get('deletions', 0)} в {pr.get('changed_files', 0)} файлах", "inline": True},
+              ]
+
+          elif event_name == "pull_request_review":
+              review = ev.get("review", {})
+              pr = ev.get("pull_request", {})
+              state = review.get("state", "")
+              labels = {
+                  "approved": ("Ревью: одобрено", 3066993),
+                  "changes_requested": ("Ревью: нужны правки", 15158332),
+                  "commented": ("Ревью: комментарий", 3447003),
+              }
+              head, color = labels.get(state, ("Ревью PR", 3447003))
+              title = f"{head} #{pr.get('number', '?')}: {clip(pr.get('title'), 200)}"
+              url = pr.get("html_url") or url
+              desc = clip(review.get("body"), 500)
+              fields = [
+                  {"name": "Ревьюер", "value": user(review.get("user", {}).get("login")), "inline": True},
+                  {"name": "Автор PR", "value": user(pr.get("user", {}).get("login")), "inline": True},
+              ]
+
+          elif event_name == "release":
+              rel = ev.get("release", {})
+              title = f"Релиз: {clip(rel.get('name') or rel.get('tag_name'), 200)}"
+              url = rel.get("html_url") or url
+              color = 10181046
+              desc = clip(rel.get("body"), 500)
+              fields = [
+                  {"name": "Тег", "value": f"`{rel.get('tag_name', '?')}`", "inline": True},
+                  {"name": "Автор", "value": user(rel.get("author", {}).get("login")), "inline": True},
+                  {"name": "Pre-release", "value": "да" if rel.get("prerelease") else "нет", "inline": True},
+              ]
+
+          elif event_name == "push":
+              commits = ev.get("commits", [])
+              branch = (ev.get("ref") or "").replace("refs/heads/", "")
+              title = f"Push в `{branch}`: {len(commits)} коммит(ов)"
+              url = ev.get("compare") or url
+              color = 3447003
+              lines = [f"- {clip(c.get('message', '').splitlines()[0], 120)}" for c in commits[:5]]
+              if len(commits) > 5:
+                  lines.append(f"- …и ещё {len(commits) - 5}")
+              desc = "\n".join(lines) or "Без коммитов"
+              fields = [
+                  {"name": "Автор", "value": user(ev.get("pusher", {}).get("name")), "inline": True},
+                  {"name": "Ветка", "value": f"`{branch}`", "inline": True},
+              ]
+
+          elif event_name == "workflow_run":
+              run = ev.get("workflow_run", {})
+              title = f"CI упал: {clip(run.get('name'), 200)}"
+              url = run.get("html_url") or url
+              color = 15158332
+              desc = "Workflow завершился с ошибкой."
+              fields = [
+                  {"name": "Ветка", "value": f"`{run.get('head_branch', '?')}`", "inline": True},
+                  {"name": "Событие", "value": f"`{run.get('event', '?')}`", "inline": True},
+                  {"name": "Запустил", "value": user(run.get("actor", {}).get("login")), "inline": True},
+              ]
+
+          elif event_name == "workflow_dispatch":
+              title = "Проверка уведомлений"
+              desc = "Вебхук настроен, workflow работает."
+              color = 3066993
+              fields = [{"name": "Репозиторий", "value": repo, "inline": True}]
+
+          else:
+              title = f"Событие: {event_name}"
+              desc = "Новое событие в репозитории."
+
+          embed = {
+              "title": clip(title, 256),
+              "url": url,
+              "description": desc,
+              "color": color,
+              "fields": fields,
+              "footer": {"text": f"{repo} • GitHub"},
+          }
+          if run_url and event_name == "workflow_dispatch":
+              embed["footer"]["text"] = f"{repo} • GitHub • тест"
+
+          payload = json.dumps({"embeds": [embed]}, ensure_ascii=False).encode("utf-8")
+          req = urllib.request.Request(
+              webhook,
+              data=payload,
+              headers={"Content-Type": "application/json", "User-Agent": "freedom-station-discord-bot"},
+              method="POST",
+          )
+          with urllib.request.urlopen(req) as resp:
+              print("Discord response:", resp.status)
+          PY
