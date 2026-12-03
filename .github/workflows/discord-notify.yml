@@ -33,7 +33,6 @@ jobs:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
           EVENT_NAME: ${{ github.event_name }}
           REPO: ${{ github.repository }}
-          EVENT_PATH: ${{ github.event_path }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           python3 - <<'PY'
@@ -44,7 +43,8 @@ jobs:
           run_url = os.environ.get("RUN_URL", "")
           webhook = os.environ.get("DISCORD_WEBHOOK", "")
 
-          with open(os.environ["EVENT_PATH"], encoding="utf-8") as f:
+          event_path = os.environ.get("EVENT_PATH") or os.environ["GITHUB_EVENT_PATH"]
+          with open(event_path, encoding="utf-8") as f:
               ev = json.load(f)
 
           def clip(text, limit):
