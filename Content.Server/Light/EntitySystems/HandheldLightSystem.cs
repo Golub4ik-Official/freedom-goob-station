@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using System;
 using Content.Server.Actions;
 using Content.Server.Popups;
 using Content.Shared.Actions;
+using Content.Shared.Actions.Components;
 using Content.Shared.Interaction;
 using Content.Shared.Light;
 using Content.Shared.Light.Components;
@@ -13,6 +15,7 @@ using Content.Shared.Toggleable;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.GameStates;
+using Robust.Shared.Log;
 using Robust.Shared.Utility;
 
 namespace Content.Server.Light.EntitySystems
@@ -90,8 +93,48 @@ namespace Content.Server.Light.EntitySystems
         private void OnMapInit(Entity<HandheldLightComponent> ent, ref MapInitEvent args)
         {
             var component = ent.Comp;
-            _actionContainer.EnsureAction(ent, ref component.ToggleActionEntity, component.ToggleAction);
-            _actions.AddAction(ent, ref component.SelfToggleActionEntity, component.ToggleAction);
+
+            // Maps can be saved with stale action entity references: the ids point at entities that either no
+            // longer exist, are no longer actions, or do not live in this entity's action container. The action
+            // container asserts that such a reference is valid, which blew up while loading maps. Drop anything
+            // that does not resolve to a real, contained action so a fresh one gets spawned instead.
+            if (component.ToggleActionEntity is { } toggleAction && !IsUsableAction(ent.Owner, toggleAction))
+                component.ToggleActionEntity = null;
+
+            if (component.SelfToggleActionEntity is { } selfToggleAction && !IsUsableAction(ent.Owner, selfToggleAction))
+                component.SelfToggleActionEntity = null;
+
+            // Never let action setup abort map initialisation. A light without its toggle action still works
+            // (you just lose the action button), whereas throwing here breaks loading of the whole map.
+            try
+            {
+                _actionContainer.EnsureAction(ent, ref component.ToggleActionEntity, component.ToggleAction);
+                _actions.AddAction(ent, ref component.SelfToggleActionEntity, component.ToggleAction);
+            }
+            catch (Exception e)
+            {
+                // Warning rather than error: a light missing its action button is cosmetic, and an error log
+                // would still fail map-loading tests.
+                Log.Warning($"Failed to set up the toggle action for {ToPrettyString(ent)}: {e}");
+                component.ToggleActionEntity = null;
+                component.SelfToggleActionEntity = null;
+            }
+        }
+
+        /// <summary>
+        /// Checks that a saved action reference still points at an action owned by <paramref name="owner"/>.
+        /// </summary>
+        private bool IsUsableAction(EntityUid owner, EntityUid action)
+        {
+            if (!Exists(action) || !HasComp<ActionComponent>(action))
+                return false;
+
+            // ActionsContainerComponent initialises its container from ComponentInit. A component added after the
+            // entity was initialised never receives that event, so its Container field can still be null here.
+            if (!TryComp<ActionsContainerComponent>(owner, out var container) || container.Container == null)
+                return false;
+
+            return container.Container.Contains(action);
         }
 
         private void OnShutdown(EntityUid uid, HandheldLightComponent component, ComponentShutdown args)

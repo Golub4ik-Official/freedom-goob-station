@@ -18256,8 +18256,6 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 7
-      configurators:
-      - invalid
   - uid: 483
     components:
     - type: Transform
@@ -18266,8 +18264,6 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 7
-      configurators:
-      - invalid
   - uid: 484
     components:
     - type: Transform
@@ -18276,8 +18272,6 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 7
-      configurators:
-      - invalid
   - uid: 485
     components:
     - type: Transform
@@ -18286,8 +18280,6 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 7
-      configurators:
-      - invalid
   - uid: 486
     components:
     - type: Transform
@@ -18296,8 +18288,6 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 7
-      configurators:
-      - invalid
   - uid: 487
     components:
     - type: Transform
@@ -18306,8 +18296,6 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 7
-      configurators:
-      - invalid
   - uid: 488
     components:
     - type: Transform
@@ -18316,8 +18304,6 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 7
-      configurators:
-      - invalid
 - proto: AloeSeeds
   entities:
   - uid: 489

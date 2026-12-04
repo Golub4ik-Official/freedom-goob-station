@@ -93506,26 +93506,20 @@ entities:
       pos: 38.491764,-41.364925
       parent: 2
     - type: Stethoscope
-      actionEntity: invalid
     - type: ActionsContainer
     - type: ContainerContainer
       containers:
         actions: !type:Container
-          ents:
-          - invalid
   - uid: 13826
     components:
     - type: Transform
       pos: 29.51191,-31.395493
       parent: 2
     - type: Stethoscope
-      actionEntity: invalid
     - type: ActionsContainer
     - type: ContainerContainer
       containers:
         actions: !type:Container
-          ents:
-          - invalid
   - uid: 13827
     components:
     - type: Transform
@@ -115564,7 +115558,6 @@ entities:
       pos: -31.49463,-40.90357
       parent: 2
     - type: HandheldLight
-      toggleActionEntity: invalid
     - type: ContainerContainer
       containers:
         cell_slot: !type:ContainerSlot
@@ -115574,8 +115567,6 @@ entities:
         actions: !type:Container
           showEnts: False
           occludes: True
-          ents:
-          - invalid
     - type: ActionsContainer
   - uid: 17073
     components:
@@ -115597,7 +115588,6 @@ entities:
       pos: -28.613546,-74.81218
       parent: 2
     - type: HandheldLight
-      toggleActionEntity: invalid
     - type: ContainerContainer
       containers:
         cell_slot: !type:ContainerSlot
@@ -115607,8 +115597,6 @@ entities:
         actions: !type:Container
           showEnts: False
           occludes: True
-          ents:
-          - invalid
     - type: ActionsContainer
 - proto: FlippoLighter
   entities:
@@ -172275,16 +172263,10 @@ entities:
       pos: -45.636387,-15.32077
       parent: 2
     - type: GasTank
-      toggleActionEntity: invalid
     - type: Jetpack
-      toggleActionEntity: invalid
     - type: ActionsContainer
     - type: ContainerContainer
       containers:
-        actions: !type:Container
-          ents:
-          - invalid
-          - invalid
 - proto: JetpackBlueFilled
   entities:
   - uid: 24813
@@ -172636,7 +172618,6 @@ entities:
       pos: -45.550945,18.48654
       parent: 2
     - type: HandheldLight
-      toggleActionEntity: invalid
     - type: ContainerContainer
       containers:
         cell_slot: !type:ContainerSlot
@@ -172646,8 +172627,6 @@ entities:
         actions: !type:Container
           showEnts: False
           occludes: True
-          ents:
-          - invalid
     - type: Physics
       canCollide: True
     - type: ActionsContainer
@@ -176541,13 +176520,10 @@ entities:
       pos: 34.424454,-39.43835
       parent: 2
     - type: GasTank
-      toggleActionEntity: invalid
     - type: ActionsContainer
     - type: ContainerContainer
       containers:
         actions: !type:Container
-          ents:
-          - invalid
 - proto: NodeScanner
   entities:
   - uid: 25263

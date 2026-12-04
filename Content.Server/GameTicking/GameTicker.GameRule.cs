@@ -112,6 +112,11 @@ public sealed partial class GameTicker
     public bool StartGameRule(string ruleId, out EntityUid ruleEntity)
     {
         ruleEntity = AddGameRule(ruleId);
+
+        // A rule may delete itself while being added (e.g. the secret rule when it cannot pick a preset).
+        if (!Exists(ruleEntity))
+            return false;
+
         return StartGameRule(ruleEntity);
     }
 
