@@ -93510,8 +93510,6 @@ entities:
     - type: ContainerContainer
       containers:
         actions: !type:Container
-          ents:
-          - invalid
   - uid: 13826
     components:
     - type: Transform
@@ -93522,8 +93520,6 @@ entities:
     - type: ContainerContainer
       containers:
         actions: !type:Container
-          ents:
-          - invalid
   - uid: 13827
     components:
     - type: Transform
@@ -115571,8 +115567,6 @@ entities:
         actions: !type:Container
           showEnts: False
           occludes: True
-          ents:
-          - invalid
     - type: ActionsContainer
   - uid: 17073
     components:
@@ -115603,8 +115597,6 @@ entities:
         actions: !type:Container
           showEnts: False
           occludes: True
-          ents:
-          - invalid
     - type: ActionsContainer
 - proto: FlippoLighter
   entities:
@@ -172275,10 +172267,6 @@ entities:
     - type: ActionsContainer
     - type: ContainerContainer
       containers:
-        actions: !type:Container
-          ents:
-          - invalid
-          - invalid
 - proto: JetpackBlueFilled
   entities:
   - uid: 24813
@@ -172639,8 +172627,6 @@ entities:
         actions: !type:Container
           showEnts: False
           occludes: True
-          ents:
-          - invalid
     - type: Physics
       canCollide: True
     - type: ActionsContainer
@@ -176538,8 +176524,6 @@ entities:
     - type: ContainerContainer
       containers:
         actions: !type:Container
-          ents:
-          - invalid
 - proto: NodeScanner
   entities:
   - uid: 25263
