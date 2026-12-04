@@ -21,6 +21,7 @@
     unequipDelay: 1
   - type: Item
     size: Huge
+    heldPrefix: off # Keep in sync with Clothing/HandheldLight prefixes so spawning doesn't mutate the component
   - type: PointLight
     color: "#FED540"
     radius: 7

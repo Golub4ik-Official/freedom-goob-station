@@ -93,6 +93,7 @@ public sealed class ActionContainerSystem : EntitySystem
 
         DebugTools.AssertOwner(uid, comp);
         comp ??= EnsureComp<ActionsContainerComponent>(uid);
+        EnsureActionContainer(uid, comp);
 
         if (Exists(actionId))
         {
@@ -255,6 +256,7 @@ public sealed class ActionContainerSystem : EntitySystem
 
         DebugTools.AssertOwner(uid, comp);
         comp ??= EnsureComp<ActionsContainerComponent>(uid);
+        EnsureActionContainer(uid, comp);
         if (!_container.Insert(ent.Owner, comp.Container))
         {
             Log.Error($"Failed to insert action {ToPrettyString(ent)} into {ToPrettyString(uid)}");
@@ -300,7 +302,17 @@ public sealed class ActionContainerSystem : EntitySystem
 
     private void OnInit(EntityUid uid, ActionsContainerComponent component, ComponentInit args)
     {
-        component.Container = _container.EnsureContainer<Container>(uid, ActionsContainerComponent.ContainerId);
+        EnsureActionContainer(uid, component);
+    }
+
+    /// <summary>
+    /// Makes sure the action container exists. Components added after the entity has already been initialised
+    /// never receive <see cref="ComponentInitEvent"/>, so their container would otherwise stay null and every
+    /// subsequent insert would trip the container assertions.
+    /// </summary>
+    private void EnsureActionContainer(EntityUid uid, ActionsContainerComponent component)
+    {
+        component.Container ??= _container.EnsureContainer<Container>(uid, ActionsContainerComponent.ContainerId);
     }
 
     private void OnShutdown(EntityUid uid, ActionsContainerComponent component, ComponentShutdown args)
