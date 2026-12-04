@@ -65,6 +65,8 @@ public sealed partial class LobbyServerHub : BoxContainer
     {
         base.EnteredTree();
         _configuration.OnValueChanged(CCCVars.LobbyServerHubEnabled, OnEnabledChanged, true);
+        // Start hidden so the list never flashes while the config is being read.
+        Visible = false;
     }
 
     protected override void ExitedTree()
@@ -73,9 +75,20 @@ public sealed partial class LobbyServerHub : BoxContainer
         base.ExitedTree();
     }
 
+    private bool Enabled => _configuration.GetCVar(CCCVars.LobbyServerHubEnabled);
+
     private void OnEnabledChanged(bool enabled)
     {
-        Visible = enabled && _rows.Count > 0;
+        ApplyVisibility();
+    }
+
+    private void ApplyVisibility()
+    {
+        // Keep the whole subtree out of the layout unless the feature is enabled,
+        // so no server rows, status polling or stray padding remain in the lobby.
+        Visible = Enabled && _rows.Count > 0;
+        ExpandedPanel.Visible = Visible;
+        CollapsedPanel.Visible = false;
     }
 
     private void LoadServers()
@@ -198,7 +211,7 @@ public sealed partial class LobbyServerHub : BoxContainer
 
             _addresses = _rows.Select(row => row.Address).ToArray();
             SortByOnline();
-            Visible = _configuration.GetCVar(CCCVars.LobbyServerHubEnabled) && ServerGrid.ChildCount > 0;
+            ApplyVisibility();
         }
         catch (Exception exception)
         {
@@ -404,6 +417,9 @@ public sealed partial class LobbyServerHub : BoxContainer
 
     private void SetCollapsed(bool collapsed)
     {
+        if (!Visible)
+            return;
+
         ExpandedPanel.Visible = !collapsed;
         CollapsedPanel.Visible = collapsed;
     }

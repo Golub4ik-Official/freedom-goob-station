@@ -1,4 +1,4 @@
-[game]
+﻿[game]
 hostname = "🛰️ CorvaxGoob — 🌕 Люмен 🪐 [MRP+] [TTS]"
 desc = "Corvax — первый русскоязычный проект в Space Station 14!\n• 🛠️ На этом сервере используется измененная сборка Goob Station.\n   Больше контента, возможностей и взаимодействия!\n• 🔴 Повышенные требования к RP.\n• 🔊 Имеется интеграция TTS (Text-To-Speech)."
 maxplayers = 180
@@ -10,9 +10,6 @@ activation_delay_enabled = true
 
 [server]
 lobby_name = "️🛰️ CorvaxGoob — 🌕 Люмен 🪐 [MRP+] [TTS]"
-
-[lobby]
-server_hub_enabled = true
 
 [game.panic_bunker]
 enabled = true
