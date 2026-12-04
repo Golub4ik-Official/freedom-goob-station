@@ -92,21 +92,34 @@ namespace Content.Server.Light.EntitySystems
         {
             var component = ent.Comp;
 
-            // Maps may have been saved with stale action entity references. EnsureAction asserts that the
-            // referenced action belongs to this entity's action container, so drop references that no longer
-            // resolve and let it spawn a fresh action instead of blowing up while the map loads.
-            if (component.ToggleActionEntity is { } toggleAction
-                && (!Exists(toggleAction) || !TryComp<ActionsContainerComponent>(ent.Owner, out var container)
-                    || !container.Container.Contains(toggleAction)))
-            {
+            // Maps can be saved with stale action entity references: the ids point at entities that either no
+            // longer exist, are no longer actions, or do not live in this entity's action container. The action
+            // container asserts that such a reference is valid, which blew up while loading maps. Drop anything
+            // that does not resolve to a real, contained action so a fresh one gets spawned instead.
+            if (component.ToggleActionEntity is { } toggleAction && !IsUsableAction(ent.Owner, toggleAction))
                 component.ToggleActionEntity = null;
-            }
 
-            if (component.SelfToggleActionEntity is { } selfToggleAction && !Exists(selfToggleAction))
+            if (component.SelfToggleActionEntity is { } selfToggleAction && !IsUsableAction(ent.Owner, selfToggleAction))
                 component.SelfToggleActionEntity = null;
 
             _actionContainer.EnsureAction(ent, ref component.ToggleActionEntity, component.ToggleAction);
             _actions.AddAction(ent, ref component.SelfToggleActionEntity, component.ToggleAction);
+        }
+
+        /// <summary>
+        /// Checks that a saved action reference still points at an action owned by <paramref name="owner"/>.
+        /// </summary>
+        private bool IsUsableAction(EntityUid owner, EntityUid action)
+        {
+            if (!Exists(action) || !HasComp<ActionComponent>(action))
+                return false;
+
+            // ActionsContainerComponent initialises its container from ComponentInit. A component added after the
+            // entity was initialised never receives that event, so its Container field can still be null here.
+            if (!TryComp<ActionsContainerComponent>(owner, out var container) || container.Container == null)
+                return false;
+
+            return container.Container.Contains(action);
         }
 
         private void OnShutdown(EntityUid uid, HandheldLightComponent component, ComponentShutdown args)
