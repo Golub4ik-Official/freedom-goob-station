@@ -3,6 +3,7 @@
 using Content.Server.Actions;
 using Content.Server.Popups;
 using Content.Shared.Actions;
+using Content.Shared.Actions.Components;
 using Content.Shared.Interaction;
 using Content.Shared.Light;
 using Content.Shared.Light.Components;
@@ -91,7 +92,11 @@ namespace Content.Server.Light.EntitySystems
         {
             var component = ent.Comp;
             _actionContainer.EnsureAction(ent, ref component.ToggleActionEntity, component.ToggleAction);
-            _actions.AddAction(ent, ref component.SelfToggleActionEntity, component.ToggleAction);
+
+            // Not every entity with a handheld light can carry an action (e.g. entities without any
+            // action infrastructure, such as some map-only props). Don't fail initialization for them.
+            if (HasComp<ActionsComponent>(ent.Owner))
+                _actions.AddAction(ent, ref component.SelfToggleActionEntity, component.ToggleAction);
         }
 
         private void OnShutdown(EntityUid uid, HandheldLightComponent component, ComponentShutdown args)
