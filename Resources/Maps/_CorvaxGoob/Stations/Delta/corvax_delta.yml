@@ -93506,7 +93506,6 @@ entities:
       pos: 38.491764,-41.364925
       parent: 2
     - type: Stethoscope
-      actionEntity: invalid
     - type: ActionsContainer
     - type: ContainerContainer
       containers:
@@ -93519,7 +93518,6 @@ entities:
       pos: 29.51191,-31.395493
       parent: 2
     - type: Stethoscope
-      actionEntity: invalid
     - type: ActionsContainer
     - type: ContainerContainer
       containers:
@@ -115564,7 +115562,6 @@ entities:
       pos: -31.49463,-40.90357
       parent: 2
     - type: HandheldLight
-      toggleActionEntity: invalid
     - type: ContainerContainer
       containers:
         cell_slot: !type:ContainerSlot
@@ -115597,7 +115594,6 @@ entities:
       pos: -28.613546,-74.81218
       parent: 2
     - type: HandheldLight
-      toggleActionEntity: invalid
     - type: ContainerContainer
       containers:
         cell_slot: !type:ContainerSlot
@@ -172275,9 +172271,7 @@ entities:
       pos: -45.636387,-15.32077
       parent: 2
     - type: GasTank
-      toggleActionEntity: invalid
     - type: Jetpack
-      toggleActionEntity: invalid
     - type: ActionsContainer
     - type: ContainerContainer
       containers:
@@ -172636,7 +172630,6 @@ entities:
       pos: -45.550945,18.48654
       parent: 2
     - type: HandheldLight
-      toggleActionEntity: invalid
     - type: ContainerContainer
       containers:
         cell_slot: !type:ContainerSlot
@@ -176541,7 +176534,6 @@ entities:
       pos: 34.424454,-39.43835
       parent: 2
     - type: GasTank
-      toggleActionEntity: invalid
     - type: ActionsContainer
     - type: ContainerContainer
       containers:
