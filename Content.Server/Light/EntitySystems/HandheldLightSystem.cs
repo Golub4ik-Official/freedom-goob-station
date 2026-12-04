@@ -91,12 +91,22 @@ namespace Content.Server.Light.EntitySystems
         private void OnMapInit(Entity<HandheldLightComponent> ent, ref MapInitEvent args)
         {
             var component = ent.Comp;
-            _actionContainer.EnsureAction(ent, ref component.ToggleActionEntity, component.ToggleAction);
 
-            // Not every entity with a handheld light can carry an action (e.g. entities without any
-            // action infrastructure, such as some map-only props). Don't fail initialization for them.
-            if (HasComp<ActionsComponent>(ent.Owner))
-                _actions.AddAction(ent, ref component.SelfToggleActionEntity, component.ToggleAction);
+            // Maps may have been saved with stale action entity references. EnsureAction asserts that the
+            // referenced action belongs to this entity's action container, so drop references that no longer
+            // resolve and let it spawn a fresh action instead of blowing up while the map loads.
+            if (component.ToggleActionEntity is { } toggleAction
+                && (!Exists(toggleAction) || !TryComp<ActionsContainerComponent>(ent.Owner, out var container)
+                    || !container.Container.Contains(toggleAction)))
+            {
+                component.ToggleActionEntity = null;
+            }
+
+            if (component.SelfToggleActionEntity is { } selfToggleAction && !Exists(selfToggleAction))
+                component.SelfToggleActionEntity = null;
+
+            _actionContainer.EnsureAction(ent, ref component.ToggleActionEntity, component.ToggleAction);
+            _actions.AddAction(ent, ref component.SelfToggleActionEntity, component.ToggleAction);
         }
 
         private void OnShutdown(EntityUid uid, HandheldLightComponent component, ComponentShutdown args)
