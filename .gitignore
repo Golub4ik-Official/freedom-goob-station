@@ -323,3 +323,9 @@ Resources/Locale/ru-RU/_Goobstation/join-queue/queue-screen.ftl
 
 config.json
 .github/workflows/update-prs.yaml
+
+# Local-only agent instructions and docs (must not reach the remote repository)
+/AGENTS.md
+/CLAUDE.md
+/.agents/
+/docs/
