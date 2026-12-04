@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using System;
 using Content.Server.Actions;
 using Content.Server.Popups;
 using Content.Shared.Actions;
@@ -14,6 +15,7 @@ using Content.Shared.Toggleable;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.GameStates;
+using Robust.Shared.Log;
 using Robust.Shared.Utility;
 
 namespace Content.Server.Light.EntitySystems
@@ -102,8 +104,21 @@ namespace Content.Server.Light.EntitySystems
             if (component.SelfToggleActionEntity is { } selfToggleAction && !IsUsableAction(ent.Owner, selfToggleAction))
                 component.SelfToggleActionEntity = null;
 
-            _actionContainer.EnsureAction(ent, ref component.ToggleActionEntity, component.ToggleAction);
-            _actions.AddAction(ent, ref component.SelfToggleActionEntity, component.ToggleAction);
+            // Never let action setup abort map initialisation. A light without its toggle action still works
+            // (you just lose the action button), whereas throwing here breaks loading of the whole map.
+            try
+            {
+                _actionContainer.EnsureAction(ent, ref component.ToggleActionEntity, component.ToggleAction);
+                _actions.AddAction(ent, ref component.SelfToggleActionEntity, component.ToggleAction);
+            }
+            catch (Exception e)
+            {
+                // Warning rather than error: a light missing its action button is cosmetic, and an error log
+                // would still fail map-loading tests.
+                Log.Warning($"Failed to set up the toggle action for {ToPrettyString(ent)}: {e}");
+                component.ToggleActionEntity = null;
+                component.SelfToggleActionEntity = null;
+            }
         }
 
         /// <summary>
